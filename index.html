@@ -3687,7 +3687,8 @@ async function joinRoomByCode(code){
     if(!snap.exists()){toast('Room not found');return}
     const room=snap.val();
     if(room.status!=='lobby'){toast('Game already started');return}
-    try{ if(room.hostUid&&room.hostUid!==user.uid){ const pr=(await db.ref('presence/'+room.hostUid).once('value')).val(); if(pr&&pr.online===false){toast('That host is offline right now');return} } }catch(e){}
+    // Host-offline check: only trust the room's own heartbeat (lobbyIndex.seen / host player's online flag), not the friends presence node
+    try{ if(room.hostUid&&room.hostUid!==user.uid){ const hp=(room.players||{})[room.hostUid]; if(!hp||hp.online===false){ const ix=(await db.ref('lobbyIndex/'+(room.gameType||selectedGame)+'/'+code).once('value')).val(); if(!ix||(srvNow()-(ix.seen||0))>90000){toast('That host is offline right now');return} } } }catch(e){}
     if(room.gameType && room.gameType !== selectedGame){
       toast('That room is for a different game');
       return;
@@ -3864,7 +3865,7 @@ function closePlayerCard(){ const ov=$('pcardOverlay'); pcUid=null; if(ov){ov.cl
 /* ===== FRIENDS: presence · requests · friend list ===== */
 let friendsData={}, reqIn={}, reqOut={}, presenceMap={}, friendProfiles={}, fLis={}, fCore=[], fTab='list', presStatus=null, friendsReady=false;
 const TS=()=>firebase.database.ServerValue.TIMESTAMP;
-function presenceSet(fields){ if(!user) return; db.ref('presence/'+user.uid).update(fields).catch(()=>{}); }
+function presenceSet(fields){ if(!user) return; db.ref('presence/'+user.uid).update(Object.assign({online:true,last:TS()},fields)).catch(()=>{}); }
 function myUsernameKey(){ return user&&user.email?user.email.split('@')[0]:''; }
 function friendsInit(){
   friendsTeardown();
@@ -3877,12 +3878,20 @@ function friendsInit(){
   // Presence
   const con=db.ref('.info/connected');
   const pr=db.ref('presence/'+uid);
+  const markOnline=()=>{
+    const inRoom=(typeof roomId!=='undefined'&&roomId)?roomId:null;
+    return pr.set({online:true,last:TS(),room:inRoom,game:inRoom?(roomData&&roomData.gameType)||selectedGame:null,status:inRoom?(roomData&&roomData.status)||'lobby':null});
+  };
   con.on('value',s=>{
     if(s.val()!==true) return;
-    pr.onDisconnect().set({online:false,last:TS()}).then(()=>{
-      pr.set({online:true,last:TS(),room:rxCode||null,game:rxCode?selectedGame:null,status:rxCode?(roomData&&roomData.status)||'lobby':null});
-    }).catch(()=>{});
+    // register the disconnect handler, then mark online (previously a ReferenceError here silently left everyone "offline")
+    pr.onDisconnect().set({online:false,last:TS()})
+      .then(markOnline)
+      .catch(e=>{ console.warn('presence failed',e&&e.code||e); markOnline().catch(()=>{}); });
   });
+  // heartbeat: re-assert presence in case anything overwrote it
+  const hb=setInterval(()=>{ if(user&&user.uid===uid){ pr.child('online').set(true).catch(()=>{}); pr.child('last').set(TS()).catch(()=>{}); } },30000);
+  fCore.push(()=>clearInterval(hb));
   fCore.push(()=>con.off());
   // Friends
   const fr=db.ref('friends/'+uid);
