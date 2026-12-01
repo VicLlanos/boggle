@@ -11579,33 +11579,33 @@ window.addEventListener('resize',()=>{if(G){NOFX=true;render();NOFX=false}});
 'use strict';
 const $=id=>document.getElementById(id),TAU=Math.PI*2,PI=Math.PI,clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+Math.random()*(b-a),ri=n=>Math.random()*n|0;
 const angD=(a,b)=>{let d=(b-a)%TAU;if(d>PI)d-=TAU;else if(d<-PI)d+=TAU;return d};
-const MAXP=7,LAPS=3,ORD=['','1st','2nd','3rd','4th','5th','6th','7th'];
+const MAXP=7,LAPS=2,ORD=['','1st','2nd','3rd','4th','5th','6th','7th'];
 const CH=[
-{n:'Rusty',an:'Fox',e:'🦊',c:0xff7a1a,s:0xffffff,k:0xe8332a,spd:.72,acl:.62,hnd:.7},
-{n:'Hopper',an:'Frog',e:'🐸',c:0x4cd964,s:0xff6b6b,k:0x1f9e4a,spd:.6,acl:.8,hnd:.85},
-{n:'Bamboo',an:'Panda',e:'🐼',c:0xf4f4f4,s:0x222222,k:0x2d3a4a,spd:.85,acl:.4,hnd:.5},
-{n:'Bun Bun',an:'Bunny',e:'🐰',c:0xffc2dc,s:0xff5fa2,k:0xff4f9a,spd:.55,acl:.9,hnd:.9},
-{n:'Waddle',an:'Penguin',e:'🐧',c:0x2c3e66,s:0xffa51f,k:0x2f7bff,spd:.7,acl:.7,hnd:.65},
-{n:'Spike',an:'Dino',e:'🦖',c:0x2fc6b2,s:0xffd23f,k:0x8a4dff,spd:.9,acl:.35,hnd:.45},
-{n:'Luna',an:'Cat',e:'🐱',c:0xa476ff,s:0xffffff,k:0xffc400,spd:.65,acl:.75,hnd:.8}];
+{n:'Rusty',an:'Fox',e:'🦊',c:0xff7a1a,s:0xffffff,k:0xe8332a,spd:.75,acl:.7,hnd:.7},
+{n:'Hopper',an:'Frog',e:'🐸',c:0x4cd964,s:0xff6b6b,k:0x1f9e4a,spd:.75,acl:.7,hnd:.85},
+{n:'Bamboo',an:'Panda',e:'🐼',c:0xf4f4f4,s:0x222222,k:0x2d3a4a,spd:.75,acl:.7,hnd:.5},
+{n:'Bun Bun',an:'Bunny',e:'🐰',c:0xffc2dc,s:0xff5fa2,k:0xff4f9a,spd:.75,acl:.7,hnd:.9},
+{n:'Waddle',an:'Penguin',e:'🐧',c:0x2c3e66,s:0xffa51f,k:0x2f7bff,spd:.75,acl:.7,hnd:.65},
+{n:'Spike',an:'Dino',e:'🦖',c:0x2fc6b2,s:0xffd23f,k:0x8a4dff,spd:.75,acl:.7,hnd:.45},
+{n:'Luna',an:'Cat',e:'🐱',c:0xa476ff,s:0xffffff,k:0xffc400,spd:.75,acl:.7,hnd:.8}];
 const MAPS=[
-{n:'Emerald Pass',sub:'Mountain Cup',t:'meadow',w:30,S:1.5,wall:2.6,sky:['#2f93ff','#cdeeff'],fog:0xcdeeff,fd:[300,1300],gr:0x4fb83e,road:'#5d6068',
+{n:'Emerald Pass',sub:'Mountain Cup',t:'meadow',w:30,S:2.0,wall:2.6,sky:['#2f93ff','#cdeeff'],fog:0xcdeeff,fd:[300,1300],gr:0x4fb83e,road:'#5d6068',
  pts:[[0,-200],[120,-190],[210,-120],[190,-30],[90,10],[30,70],[110,140],[220,170],[250,260],[150,320],[20,290],[-80,230],[-70,150],[-170,110],[-250,30],[-210,-70],[-110,-120]],
- el:[[0,0],[.1,4],[.22,22],[.34,40],[.46,28],[.58,40],[.7,54],[.82,26],[.92,8]],hf:(x,z)=>Math.max(-3,(fbm(x*.0032+3,z*.0032)-.34)*300),
- hz:[['roll',.16,0],['oil',.3,-.35],['cone',.45,.4],['oil',.6,.35],['roll',.78,0],['cone',.9,-.3]],bp:[[.1,0],[.52,-.3],[.72,.3]]},
-{n:'Coral Coast',sub:'Ocean Cup',t:'cove',w:34,S:1.4,wall:2.6,wl:0,sky:['#1c8cff','#d3f4ff'],fog:0xd3f4ff,fd:[300,1300],gr:0xe9d59a,road:'#d9c48e',
+ el:[[0,0],[.06,6],[.12,2],[.2,21],[.27,11],[.35,35],[.43,19],[.5,43],[.58,25],[.66,52],[.74,31],[.82,45],[.9,12],[.96,4]],hf:(x,z)=>Math.max(-3,(fbm(x*.0032+3,z*.0032)-.34)*300),
+ hz:[['roll',.16,0],['oil',.3,-.35],['cone',.45,.4],['oil',.6,.35],['roll',.78,0],['cone',.9,-.3],['cone',.06,-.3],['roll',.38,0],['oil',.68,-.3],['cone',.96,.3]],bp:[[.1,0],[.52,-.3],[.72,.3],[.88,0]]},
+{n:'Coral Coast',sub:'Ocean Cup',t:'cove',w:34,S:1.9,wall:2.6,wl:0,sky:['#1c8cff','#d3f4ff'],fog:0xd3f4ff,fd:[300,1300],gr:0xe9d59a,road:'#d9c48e',
  pts:[[-260,0],[-200,-90],[-100,-140],[0,-100],[110,-150],[230,-110],[280,-20],[220,50],[120,40],[60,100],[130,180],[60,250],[-60,230],[-120,150],[-220,130],[-280,60]],
- el:[[0,2],[.12,3],[.2,10],[.3,15],[.4,12],[.46,3],[.6,3],[.64,10],[.72,13],[.8,5],[.9,2]],br:[[.2,.4],[.64,.8]],open:[[0,.17],[.43,.62],[.84,1.001]],
+ el:[[0,2],[.1,6],[.14,3],[.2,14],[.3,26],[.4,18],[.46,3],[.52,8],[.58,3],[.64,14],[.72,28],[.8,8],[.88,4],[.95,2]],br:[[.2,.4],[.64,.8]],open:[[0,.17],[.43,.62],[.84,1.001]],
  hf:(x,z)=>-10+fbm(x*.012,z*.012)*5+Math.max(0,(T.isl?1-Math.hypot(x-T.cx,z-T.cz)/T.isl:0)*22),
- hz:[['urchin',.14,.45],['roll',.27,0],['oil',.42,-.3],['urchin',.55,-.4],['roll',.7,0],['oil',.86,.35]],bp:[[.06,0],[.36,.3],[.62,-.3],[.9,0]]},
-{n:'Canyon Highway',sub:'Mesa Cup',t:'desert',w:34,S:1.65,wall:3,sky:['#3ba6ff','#ffe3b8'],fog:0xf3d9ae,fd:[320,1300],gr:0xdca463,road:'#4b4d52',
+ hz:[['urchin',.14,.45],['roll',.27,0],['oil',.42,-.3],['urchin',.55,-.4],['roll',.7,0],['oil',.86,.35],['roll',.06,0],['cone',.34,-.3],['urchin',.76,.4],['roll',.96,0]],bp:[[.06,0],[.36,.3],[.62,-.3],[.9,0]]},
+{n:'Canyon Highway',sub:'Mesa Cup',t:'desert',w:34,S:2.1,wall:3,sky:['#3ba6ff','#ffe3b8'],fog:0xf3d9ae,fd:[320,1300],gr:0xdca463,road:'#4b4d52',
  pts:[[-300,-60],[-150,-90],[0,-70],[150,-95],[290,-60],[340,10],[290,70],[170,50],[90,100],[130,170],[40,215],[-80,170],[-170,215],[-290,170],[-340,90],[-330,10]],
- el:[[0,0],[.12,6],[.25,16],[.38,8],[.5,18],[.62,10],[.75,20],[.88,6]],hf:(x,z)=>Math.round(clamp((fbm(x*.0038+7,z*.0038+2)-.5)*14,0,1)*4)/4*58+fbm(x*.02,z*.02)*7-2,
- hz:[['cone',.12,.3],['roll',.28,0],['oil',.4,-.4],['cone',.58,-.35],['roll',.72,0],['oil',.86,.35]],bp:[[.05,0],[.34,.35],[.5,-.3],[.8,.3]]},
-{n:'Frost Peak',sub:'Snow Cup',t:'frost',w:30,S:1.55,wall:2.6,sky:['#5aa7ff','#eaf6ff'],fog:0xdcecf8,fd:[240,1100],gr:0xf1f8ff,road:'#a9c7de',
+ el:[[0,0],[.07,14],[.14,4],[.22,28],[.3,10],[.38,34],[.46,12],[.55,30],[.63,8],[.72,38],[.8,14],[.9,22],[.96,4]],hf:(x,z)=>Math.round(clamp((fbm(x*.0038+7,z*.0038+2)-.5)*14,0,1)*4)/4*58+fbm(x*.02,z*.02)*7-2,
+ hz:[['cone',.12,.3],['roll',.28,0],['oil',.4,-.4],['cone',.58,-.35],['roll',.72,0],['oil',.86,.35],['roll',.06,0],['cone',.2,-.3],['oil',.5,.3],['cone',.94,.3]],bp:[[.05,0],[.34,.35],[.5,-.3],[.8,.3]]},
+{n:'Frost Peak',sub:'Snow Cup',t:'frost',w:30,S:2.0,wall:2.6,sky:['#5aa7ff','#eaf6ff'],fog:0xdcecf8,fd:[240,1100],gr:0xf1f8ff,road:'#a9c7de',
  pts:[[0,-220],[130,-200],[220,-120],[170,-50],[50,-70],[-20,-10],[60,50],[180,70],[250,150],[170,230],[40,210],[-60,260],[-170,210],[-130,130],[-230,80],[-260,-20],[-190,-110],[-100,-170]],
- el:[[0,0],[.1,10],[.22,34],[.34,52],[.46,66],[.56,48],[.68,56],[.8,30],[.92,8]],hf:(x,z)=>{const r=1-Math.abs(fbm(x*.0045+5,z*.0045)*2-1);return r*r*r*190-12},
- hz:[['ice',.12,0],['roll',.25,0],['ice',.4,.3],['cone',.52,-.3],['roll',.66,0],['ice',.8,-.25],['oil',.92,.3]],bp:[[.07,0],[.33,-.3],[.58,.3],[.86,0]]}];
+ el:[[0,0],[.08,12],[.16,30],[.24,21],[.32,52],[.4,42],[.48,72],[.56,48],[.64,66],[.72,39],[.8,52],[.88,20],[.95,4]],hf:(x,z)=>{const r=1-Math.abs(fbm(x*.0045+5,z*.0045)*2-1);return r*r*r*190-12},
+ hz:[['ice',.12,0],['roll',.25,0],['ice',.4,.3],['cone',.52,-.3],['roll',.66,0],['ice',.8,-.25],['oil',.92,.3],['ice',.05,.3],['roll',.18,0],['ice',.48,-.3],['cone',.6,.3],['ice',.96,0]],bp:[[.07,0],[.33,-.3],[.58,.3],[.86,0]]}];
 const ITEMS={banana:'🍌',oil:'🛢️',bomb:'💣',green:'🟢',red:'🔴',mush:'🍄',mush3:'🍄',star:'⭐',bolt:'⚡',rocket:'🚀',shield:'🛡️'};
 const IK=Object.keys(ITEMS);
 const FRONT=[22,14,12,24,6,16,4,0,0,0,10],BACK=[4,2,5,10,18,22,16,12,7,16,6];
@@ -11761,13 +11761,13 @@ function hzMesh(k,t){const g=new THREE.Group();
   else{const m=sph(2.6,0xffffff,0,2.6,0,g,mat(0xf4fbff));g.userData.r=m}}
  return g}
 function env(M,t){const hw=T.hw;
- if(t==='meadow'||t==='frost'){const tr=[],lf=[],lf2=[],tops=[];scatter(t==='meadow'?240:200,T.hw+16,520,(x,z)=>{const s=rnd(.8,1.7);tr.push({x,y:2.6*s,z,sx:.9*s,sy:5.2*s,sz:.9*s,c:0x6b4423});if(t==='meadow'){lf.push({x,y:7*s,z,sx:4.2*s,sy:4.6*s,sz:4.2*s,c:[0x2f9e3a,0x3cb54a,0x278a34][ri(3)]})}else{lf.push({x,y:5.5*s,z,sx:4.6*s,sy:6*s,sz:4.6*s,c:0x2d7a52});lf2.push({x,y:9.5*s,z,sx:3.3*s,sy:4.5*s,sz:3.3*s,c:0xf4fbff})}});
+ if(t==='meadow'||t==='frost'){const tr=[],lf=[],lf2=[],tops=[];scatter(t==='meadow'?240:200,T.hw+16,600,(x,z)=>{const s=rnd(.8,1.7);tr.push({x,y:2.6*s,z,sx:.9*s,sy:5.2*s,sz:.9*s,c:0x6b4423});if(t==='meadow'){lf.push({x,y:7*s,z,sx:4.2*s,sy:4.6*s,sz:4.2*s,c:[0x2f9e3a,0x3cb54a,0x278a34][ri(3)]})}else{lf.push({x,y:5.5*s,z,sx:4.6*s,sy:6*s,sz:4.6*s,c:0x2d7a52});lf2.push({x,y:9.5*s,z,sx:3.3*s,sy:4.5*s,sz:3.3*s,c:0xf4fbff})}});
   inst(new THREE.CylinderGeometry(.5,.6,1,6),new THREE.MeshLambertMaterial(),tr);inst(t==='meadow'?new THREE.SphereGeometry(1,8,6):new THREE.ConeGeometry(1,1,8),new THREE.MeshLambertMaterial(),lf);if(lf2.length)inst(new THREE.ConeGeometry(1,1,8),new THREE.MeshLambertMaterial(),lf2);
   
-  if(t==='meadow'){const fl=[];scatter(160,T.hw+6,420,(x,z)=>fl.push({x,y:.4,z,sx:.7,c:[0xff4f9a,0xffe14d,0xffffff][ri(3)]}));inst(new THREE.SphereGeometry(1,5,4),new THREE.MeshLambertMaterial(),fl);
-   const bu=[];scatter(60,T.hw+10,420,(x,z)=>bu.push({x,y:1.2,z,sx:2.4,sy:1.7,sz:2.4,c:0x2d9a3c}));inst(new THREE.SphereGeometry(1,8,6),new THREE.MeshLambertMaterial(),bu)}
-  else{const ic=[];scatter(50,T.hw+8,420,(x,z)=>ic.push({x,y:3,z,sx:1.4,sy:rnd(5,11),sz:1.4,ry:rnd(0,3),c:0x9fe0ff}));inst(new THREE.OctahedronGeometry(1,0),new THREE.MeshPhongMaterial({transparent:true,opacity:.8,shininess:100}),ic)}}
- if(t==='cove'){const tr=[],lv=[],nut=[];scatter(120,T.hw+12,520,(x,z)=>{if(Math.hypot(x-T.cx,z-T.cz)>0&&!nearBeach(x,z))return;const s=rnd(.9,1.3),ry=rnd(0,TAU);tr.push({x,y:4.5*s,z,sx:.5*s,sy:9*s,sz:.5*s,rz:rnd(-.18,.18),c:0xa9793f});lv.push({x,y:9.2*s,z,sx:5.5*s,sy:.7*s,sz:5.5*s,ry,c:0x2fb84a})});
+  if(t==='meadow'){const fl=[];scatter(160,T.hw+6,600,(x,z)=>fl.push({x,y:.4,z,sx:.7,c:[0xff4f9a,0xffe14d,0xffffff][ri(3)]}));inst(new THREE.SphereGeometry(1,5,4),new THREE.MeshLambertMaterial(),fl);
+   const bu=[];scatter(60,T.hw+10,600,(x,z)=>bu.push({x,y:1.2,z,sx:2.4,sy:1.7,sz:2.4,c:0x2d9a3c}));inst(new THREE.SphereGeometry(1,8,6),new THREE.MeshLambertMaterial(),bu)}
+  else{const ic=[];scatter(50,T.hw+8,600,(x,z)=>ic.push({x,y:3,z,sx:1.4,sy:rnd(5,11),sz:1.4,ry:rnd(0,3),c:0x9fe0ff}));inst(new THREE.OctahedronGeometry(1,0),new THREE.MeshPhongMaterial({transparent:true,opacity:.8,shininess:100}),ic)}}
+ if(t==='cove'){const tr=[],lv=[],nut=[];scatter(120,T.hw+12,700,(x,z)=>{if(Math.hypot(x-T.cx,z-T.cz)>0&&!nearBeach(x,z))return;const s=rnd(.9,1.3),ry=rnd(0,TAU);tr.push({x,y:4.5*s,z,sx:.5*s,sy:9*s,sz:.5*s,rz:rnd(-.18,.18),c:0xa9793f});lv.push({x,y:9.2*s,z,sx:5.5*s,sy:.7*s,sz:5.5*s,ry,c:0x2fb84a})});
   inst(new THREE.CylinderGeometry(.6,1,1,6),new THREE.MeshLambertMaterial(),tr);inst(new THREE.ConeGeometry(1,1,7),new THREE.MeshLambertMaterial(),lv);
   const isl=T.isl;
   
@@ -11775,9 +11775,9 @@ function env(M,t){const hw=T.hw;
   for(let k=0;k<6;k++){const b=new THREE.Group(),a=k/6*TAU,r=rnd(isl+30,isl+80);b.position.set(T.cx+Math.cos(a)*r*1.0,0,T.cz+Math.sin(a)*r);if(!farFrom(b.position.x,b.position.z,hw+26))continue;bx(3,1.5,9,0xffffff,0,.4,0,b);cn(.1,1,0,0,0,0,b);bx(.2,10,.2,0x888,0,5.5,0,b);bx(.1,8,4,0xff5577,0,6,1.8,b);b.rotation.y=rnd(0,TAU);W.add(b)}
   for(let k=0;k<7;k++){const g=new THREE.Group();g.rotation.order='YXZ';sph(.9,0x6f8fa8,0,0,0,g,0,.7,.7,2.2);sph(.45,0x6f8fa8,0,-.05,2.4,g,0,.5,.5,1.2);bx(.1,1,.9,0x5a7a92,0,.8,-.3,g);bx(.9,.1,.6,0x5a7a92,0,0,-2.2,g);const q=cpos(Math.floor((.12+k*.12)*T.N),(k%2?1:-1)*(hw+30+rnd(0,20))),an=rnd(0,TAU);g.position.set(q[0],-3,q[1]);W.add(g);dolph.push({g,x:q[0],z:q[1],dx:Math.cos(an)*20,dz:Math.sin(an)*20,ry:Math.atan2(Math.cos(an),Math.sin(an)),ph:k*.31})}
   for(let k=0;k<22;k++){const a=rnd(0,TAU),r=rnd(700,1400);cy(30,60,rnd(40,120),0x6aa86a,T.cx+Math.cos(a)*r,0,T.cz+Math.sin(a)*r,W,7)}}
- if(t==='desert'){const cx=[],cx2=[],ro=[];scatter(150,T.hw+16,450,(x,z)=>{const s=rnd(.8,1.6);cx.push({x,y:2.6*s,z,sx:.7*s,sy:5.2*s,sz:.7*s,c:0x3a8f3a});cx2.push({x:x+1.2*s,y:3.2*s,z,sx:.5*s,sy:2.2*s,sz:.5*s,c:0x3a8f3a})});
+ if(t==='desert'){const cx=[],cx2=[],ro=[];scatter(150,T.hw+16,650,(x,z)=>{const s=rnd(.8,1.6);cx.push({x,y:2.6*s,z,sx:.7*s,sy:5.2*s,sz:.7*s,c:0x3a8f3a});cx2.push({x:x+1.2*s,y:3.2*s,z,sx:.5*s,sy:2.2*s,sz:.5*s,c:0x3a8f3a})});
   inst(new THREE.CylinderGeometry(.5,.5,1,7),new THREE.MeshLambertMaterial(),cx);inst(new THREE.CylinderGeometry(.5,.5,1,7),new THREE.MeshLambertMaterial(),cx2);
-  scatter(80,T.hw+10,450,(x,z)=>ro.push({x,y:.8,z,sx:rnd(1,3.5),sy:rnd(1,2.5),sz:rnd(1,3.5),ry:rnd(0,3),c:0xb5763a}));inst(new THREE.DodecahedronGeometry(1,0),new THREE.MeshLambertMaterial(),ro);
+  scatter(80,T.hw+10,650,(x,z)=>ro.push({x,y:.8,z,sx:rnd(1,3.5),sy:rnd(1,2.5),sz:rnd(1,3.5),ry:rnd(0,3),c:0xb5763a}));inst(new THREE.DodecahedronGeometry(1,0),new THREE.MeshLambertMaterial(),ro);
   
   const pl=[];for(let k=0;k<T.N;k+=14){const q=cpos(k,(k%28?1:-1)*(hw+6));pl.push({x:q[0],y:7,z:q[1],sx:.35,sy:14,sz:.35,c:0x555a66})}inst(new THREE.CylinderGeometry(1,1,1,6),new THREE.MeshLambertMaterial(),pl);
   for(let k=0;k<2;k++){const tg=new THREE.Group(),q=cpos(Math.floor((.22+k*.4)*T.N),(hw+14)*(k?-1:1));tg.position.set(q[0],GY(q[0],q[1]),q[1]);tg.rotation.y=Math.atan2(T.tx[Math.floor((.22+k*.4)*T.N)],T.tz[Math.floor((.22+k*.4)*T.N)]);bx(4.4,4.6,4.6,0xc8261d,0,3.6,6.6,tg);bx(3.6,1.8,.2,0x9ad0ff,0,4.6,9,tg);bx(4.6,5.2,15,0x5d6a78,0,4.6,-3.6,tg);[[-2.3,6],[2.3,6],[-2.3,-4],[2.3,-4],[-2.3,-8],[2.3,-8]].forEach(a=>cy(1.1,1.1,.9,0x222,a[0],1.1,a[1],tg,12).rotation.z=PI/2);W.add(tg)}
@@ -11808,7 +11808,7 @@ function respawn(k){const i=(k.idx-8+T.N)%T.N,p=cpos(i,0);k.x=p[0];k.z=p[1];k.h=
 function endDrift(k){const L=k.dc>2.4?3:k.dc>1.4?2:k.dc>.65?1:0;if(L){k.boost=Math.max(k.boost,[0,.85,1.25,1.8][L]);k.bl=L;if(k.local){msg(['','MINI TURBO','SUPER TURBO','ULTRA TURBO'][L],900,'good');beep(520+L*160,.18,'triangle',.09);buzz(40)}}k.drift=0;k.dc=0}
 function stepKart(k,dt,inp){const C=CH[k.ch];for(const f of['spin','boost','star','shr','slick','inv','hop','wallT'])if(k[f]>0)k[f]=Math.max(0,k[f]-dt);
  updateIdx(k);let d=lat(k.x,k.z,k.idx);const onRoad=Math.abs(d)<=T.hw+1.9;
- const mx=(44+11*C.spd)*(1+k.coins*.007)*(onRoad?1:.52)*(k.boost>0?1.4:1)*(k.star>0?1.2:1)*(k.shr>0?.62:1)*k.rb;k.mx=mx;
+ let mx=(44+11*C.spd)*(1+k.coins*.007)*(onRoad?1:.52)*(k.boost>0?1.4:1)*(k.star>0?1.2:1)*(k.shr>0?.62:1)*k.rb;mx*=clamp(1-T.gr[k.idx]*Math.cos(angD(k.h,Math.atan2(T.tx[k.idx],T.tz[k.idx])))*1.6,.8,1.18);k.mx=mx;
  if(k.spin>0){k.sp=lerp(k.sp,3,Math.min(1,dt*3));k.vs+=k.spinDir*dt*13;if(k.drift)endDrift(k)}
  else{const gas=inp.gas||k.boost>0;
   if(gas&&!inp.brk){if(k.sp<mx)k.sp=Math.min(mx,k.sp+(17+15*C.acl)*(k.boost>0?3:1)*dt);else k.sp=Math.max(mx,k.sp-34*dt)}
