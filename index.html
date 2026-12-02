@@ -11625,7 +11625,7 @@ const ZD=[
 [{n:'Frozen Lake',a:.14,b:.28,tint:[.85,1,1.15],road:[0xbfe4ff,.55],fx:'ice',pr:'pine',pal:['#2a6fd6','#bfe6ff']},{n:'Avalanche Alley',a:.38,b:.56,tint:[.9,.95,1.05],fx:'wind',pr:'spire',hz:[['rock',6]],pal:['#4a5870','#e8f0ff']},{n:'Crystal Cavern',a:.66,b:.8,tint:[.55,.7,1.3],fog:0x2a4a80,fs:.5,pr:'crystal',hz:[['geyser',2]],pal:['#6a3cff','#66f0ff']},{n:'Blizzard Pass',a:.85,b:.98,tint:[.8,.85,.95],fog:0x8a9cb4,fs:.35,fx:'wind',pr:'pine',pal:['#3a4a64','#ffffff']}],
 [{n:'Neon Carnival',a:.22,b:.4,tint:[1.3,.75,1.1],pr:'lantern',pal:['#d6336c','#ffd23f']},{n:'Ember Fields',a:.55,b:.7,tint:[1.4,.65,.5],pr:'ember',hz:[['rock',5]],pal:['#8a1f1f','#ff9a3a']},{n:'Twilight Forest',a:.84,b:.98,tint:[.6,.65,.95],fog:0x6a5a8a,fs:.55,pr:'lantern',pal:['#4a2a7a','#ffd23f']}]];
 MAPS.forEach((m,i)=>m.zn=ZD[i]);
-const TW=[[[.13,.25,.42],[.7,.86,-.42]],[[.48,.6,.42]],[[.31,.39,.42],[.54,.63,-.42]],[[.12,.25,.42],[.72,.86,-.42]],[[.26,.38,.42]]],DBZ=[[[.31,.45]],[[.04,.16],[.66,.78]],[[.1,.19],[.74,.88]],[[.46,.56]],[[.56,.72],[.86,.97]]];MAPS.forEach((m,i)=>{m.tw=TW[i];m.db=DBZ[i]});
+const TW=[[[.13,.25,.42],[.7,.86,-.42]],[[.48,.6,.42]],[[.31,.39,.42],[.54,.63,-.42]],[[.12,.25,.42],[.72,.86,-.42]],[[.26,.38,.42]]],DBZ=[[[.31,.45]],[[.04,.16],[.66,.78]],[[.1,.19],[.74,.88]],[[.46,.54]],[[.58,.72],[.86,.97]]];MAPS.forEach((m,i)=>{m.tw=TW[i];m.db=DBZ[i]});
 const hzX=M=>M.hz.concat(M.hz.map(h=>[h[0],(h[1]+.055)%1,-h[2]||.3])).concat(M.hx||[]).filter(h=>h[1]>.03&&h[1]<.97);
 const ITEMS={banana:'🍌',oil:'🛢️',bomb:'💣',green:'🟢',red:'🔴',mush:'🍄',mush3:'🍄',star:'⭐',bolt:'⚡',rocket:'🚀',shield:'🛡️'};
 const IK=Object.keys(ITEMS);
@@ -11691,8 +11691,13 @@ function buildTrack(M){const S=M.S,cp=M.pts.map(p=>[p[0]*S,p[1]*S]),n=cp.length,
  const bk=new Float32Array(N),ex=[[0,.045],[.07,.03],[.43,.03],[.67,.03],[.9,.03]].concat((M.tn||[]).map(q=>[(q[0]+q[1])/2,(q[1]-q[0])/2+.03]),(M.br||[]).map(q=>[(q[0]+q[1])/2,(q[1]-q[0])/2+.03]),sc.flatMap(q=>[[q.i/N,.035],[q.j/N,.035]]));
  for(let i=0;i<N;i++){const a=Math.atan2(tx[(i+N-8)%N],tz[(i+N-8)%N]),b=Math.atan2(tx[(i+8)%N],tz[(i+8)%N]);bk[i]=clamp(Math.atan2(Math.sin(b-a),Math.cos(b-a))/(16*ds)*12,-.11,.11)}
  for(let p=0;p<3;p++){const q=bk.slice();for(let i=0;i<N;i++){let sm=0;for(let o=-10;o<=10;o++)sm+=q[(i+o+N)%N];bk[i]=sm/21}}
- for(const q of(M.tw||[])){const i0=Math.floor(q[0]*N),i1=Math.floor(q[1]*N);for(let i=i0;i<i1;i++){const u=(i-i0)/(i1-i0),e=Math.min(1,u/.2,(1-u)/.2);bk[i%N]+=q[2]*e*e*(3-2*e)}}
+ 
  for(let i=0;i<N;i++){const t=i/N;let m=1;for(const e of ex){let dd=Math.abs(t-e[0]);dd=Math.min(dd,1-dd);m=Math.min(m,clamp((dd-e[1])/.03,0,1))}bk[i]*=m}
+ {const E=[[0,.03],[.07,.012],[.43,.012],[.67,.012],[.9,.012]].concat((M.tn||[]).map(q=>[(q[0]+q[1])/2,(q[1]-q[0])/2+.012]),(M.br||[]).map(q=>[(q[0]+q[1])/2,(q[1]-q[0])/2+.012]),sc.flatMap(c=>[[c.i/N,.015],[c.j/N,.015]])),dz=(M.db||[]).map(z=>[(z[0]+z[1])/2,(z[1]-z[0])/2+.02]),
+ fm=l=>{const f=new Float32Array(N);for(let i=0;i<N;i++){const t=i/N;let m=1;for(const e of l){let dd=Math.abs(t-e[0]);dd=Math.min(dd,1-dd);m=Math.min(m,clamp((dd-e[1])/.015,0,1))}f[i]=m}return f},
+ runs=f=>{const out=[];let s0=-1;for(let i=0;i<=N;i++){const on=i<N&&f[i]>.4;if(on&&s0<0)s0=i;if(!on&&s0>=0){out.push([s0,i]);s0=-1}}return out.filter(r=>r[1]-r[0]>=N*.04).sort((a,b)=>(b[1]-b[0])-(a[1]-a[0]))};
+ let f1=fm(E.concat(dz)),rr=runs(f1);if(rr.length<2){f1=fm(E);rr=runs(f1)}
+ rr.slice(0,2).forEach((r,qi)=>{const len=Math.min(r[1]-r[0],Math.floor(N*.13)),c=(r[0]+r[1])>>1,i0=c-(len>>1),i1=i0+len,sg=qi?-1:1;for(let i=i0;i<i1;i++){const u=(i-i0)/(i1-i0),e=Math.min(1,u/.2,(1-u)/.2),w=((i%N)+N)%N;bk[w]+=sg*.42*e*e*(3-2*e)*f1[w]}})}
  return{N,ds,L,px,pz,tx,tz,nx,nz,hw,lim:hw+36,cx,cz,py,gr,br,op,lm,bk,sc}}
 function near(x,z,hint){let best=1e18,bi=hint||0;const N=T.N;if(hint==null||hint<0){for(let i=0;i<N;i+=2){const d=(T.px[i]-x)**2+(T.pz[i]-z)**2;if(d<best){best=d;bi=i}}hint=bi;best=1e18}
  for(let o=-26;o<=26;o++){const i=(hint+o+N)%N,d=(T.px[i]-x)**2+(T.pz[i]-z)**2;if(d<best){best=d;bi=i}}return bi}
@@ -11887,8 +11892,8 @@ function skyline(){if(MAP.t==='cove')return;const cl={meadow:[0x6f8fb8,0x8fb0d0]
 let pbK='';function posBoard(){const a=ranks().filter(k=>!k.gone),key=a.map(k=>k.key+(k.fin?'f':'')).join();if(key===pbK)return;pbK=key;$('kPos').innerHTML=a.map(k=>`<div class="${k.local?'me':''}">${k.rank}. ${CH[k.ch].e} ${esc(k.name).slice(0,9)}${k.fin?' 🏁':''}</div>`).join('')}
 function guide(){const N=T.N,hw=T.hw,h=i=>Math.atan2(T.tx[i%N],T.tz[i%N]),dh=i=>angD(h(i),h(i+14)),P=[],
  ct=ctex(128,128,(x,w,hh)=>{x.clearRect(0,0,w,hh);x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=8;x.fillStyle='#fff';x.beginPath();x.moveTo(64,106);x.lineTo(122,52);x.lineTo(122,22);x.lineTo(64,76);x.lineTo(6,22);x.lineTo(6,52);x.closePath();x.fill()},1,1);
- for(let k=24;k<N-14;k+=22){if(Math.abs(dh(k))>=.3)continue;P.push({ng:1,x:T.px[k],y:T.py[k]+.3,z:T.pz[k],sx:7,sy:1,sz:7,ry:h(k),c:0xffffff})}
- for(let k=20;k<N-14;k+=6){const d=Math.abs(dh(k));if(d<.3)continue;for(const o of[-.38,.38]){const q=cpos(k,o*hw);P.push({ng:1,x:q[0],y:T.py[k]+.3,z:q[1],sx:8.5,sy:1,sz:8,ry:h(k),c:d>.6?0xff5a2a:0xffc21a})}}
+ for(let k=24;k<N-14;k+=22){if(Math.abs(dh(k))>=.3)continue;P.push({ng:1,x:T.px[k],y:T.py[k]+.3,z:T.pz[k],sx:7,sy:1,sz:7,ry:h(k),rz:-Math.atan(T.bk[k]),c:0xffffff})}
+ for(let k=20;k<N-14;k+=6){const d=Math.abs(dh(k));if(d<.3)continue;for(const o of[-.38,.38]){const q=cpos(k,o*hw);P.push({ng:1,x:q[0],y:T.py[k]+.3,z:q[1],sx:8.5,sy:1,sz:8,ry:h(k),rz:-Math.atan(T.bk[k]),c:d>.6?0xff5a2a:0xffc21a})}}
  inst(new THREE.PlaneGeometry(1,1).rotateX(-PI/2),new THREE.MeshBasicMaterial({map:ct,transparent:true,opacity:.92,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}),P);
  const sT=d=>ctex(128,128,(x,w,hh)=>{x.fillStyle='#ffd23f';x.fillRect(0,0,w,hh);x.strokeStyle='#111';x.lineWidth=9;x.strokeRect(5,5,w-10,hh-10);x.fillStyle='#111';x.save();if(d>0){x.translate(w,0);x.scale(-1,1)}x.beginPath();x.moveTo(20,50);x.lineTo(68,50);x.lineTo(68,26);x.lineTo(110,64);x.lineTo(68,102);x.lineTo(68,78);x.lineTo(20,78);x.closePath();x.fill();x.restore()}),sm={};let last=-999,cnt=0;
  for(let k=20;k<N-30&&cnt<12;k+=2){const d=dh(k);if(Math.abs(d)<.5||k-last<80)continue;const j=k-26;if(j<10||T.br[j]||T.op[j])continue;last=k;cnt++;const dir=d>0?1:-1,q=cpos(j,-dir*(T.lm[j]+2.4)),g=new THREE.Group(),key=dir>0?'l':'r';sm[key]=sm[key]||new THREE.MeshBasicMaterial({map:sT(dir)});
