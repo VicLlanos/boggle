@@ -12034,16 +12034,16 @@ function carStep(h,dt){const N=T.N,ph=R.phase,tt=(ph==='race'||ph==='count')?(sr
  const l=R.local;h.g.visible=!l||((x-l.x)**2+(z-l.z)**2<560*560);
  if(dt&&ph==='race'&&l&&!l.gone&&!l.fin&&!l.air&&l.spin<=0&&l.sp>28&&R.tt>h.nm&&!carHit(h,l)){const dx=l.x-x,dz=l.z-z,s=Math.sin(h.hd),c=Math.cos(h.hd),al=Math.abs(dx*s+dz*c),sd=Math.abs(dx*c-dz*s);
   if(al<h.hl+3&&sd<h.hwd+1.3+2.6){h.nm=R.tt+2.5;l.boost=Math.max(l.boost,.55);msg('😎 NEAR MISS! +BOOST',800,'good');beep(880,.12,'triangle',.07)}}}
-/* crash: hitting a car or another racer wrecks you and resets you to where you were a moment ago */
-function svStep(k,dt,onRoad){if(MAP.t!=='city')return;k.sT2=(k.sT2||0)-dt;if(k.sT2<=0&&onRoad&&!k.air&&!(k.spin>0)&&!(k.crashT>0)){k.sT2=.4;(k.sv=k.sv||[]).push(k.idx);if(k.sv.length>6)k.sv.shift()}}
-function crashK(k){if(k.remote||k.gone||k.fin||k.crashT>0||k.star>0||k.inv>0)return false;
- if(k.shd>0){k.shd=0;k.inv=1.2;if(k.local){msg('🛡️ BLOCKED!',800,'good');beep(500,.15,'triangle')}return true}
- k.crashT=1.05;k.spin=1.05;k.sT=1.05;k.sk='bomb';k.spinDir=Math.random()<.5?-1:1;k.sp*=.25;k.drift=0;k.dc=0;k.boost=0;k.cI=k.idx;
- for(let q=0;q<8;q++)puff(k.x+rnd(-1.5,1.5),(k.gy||0)+1+rnd(0,1.5),k.z+rnd(-1.5,1.5),q%2?0x555a66:0xffa040,1.5,6,.9,rnd(2,6));
- if(k.local){msg('💥 CRASH!',1000,'bad');beep(110,.35,'sawtooth',.12);buzz(160)}return true}
-function crashDone(k){const N=T.N,sv=k.sv||[],i0=sv.length>=3?sv[sv.length-3]:(((k.cI!=null?k.cI:k.idx)-10+N)%N);let back=((k.cI!=null?k.cI:k.idx)-i0+N)%N;if(back>N/2)back=0;
- const d=clamp(lat(k.x,k.z,k.idx),-T.hw*.5,T.hw*.5);k.idx=(i0+8)%N;respawn(k,'🚑 Back on the road');k.pr-=back;const p=cpos(k.idx,d);k.x=p[0];k.z=p[1];k.crashT=0;k.cI=null;k.sv=[k.idx]}
-function cityBump(p,q,nx,nz){if(p.remote&&q.remote)return;const ap=Math.max(0,Math.sin(p.h)*nx+Math.cos(p.h)*nz)*p.sp,aq=Math.max(0,-(Math.sin(q.h)*nx+Math.cos(q.h)*nz))*q.sp;if(ap+aq>20){if(ap>=aq)crashK(p);else crashK(q)}}
+/* bumps: hitting a car or another racer slows you down; hitboxes are solid so nobody drives through anyone */
+function slowK(k,f){if(k.remote||k.gone||k.fin||k.star>0||R.tt<(k.bmT||0))return false;k.bmT=R.tt+.5;k.sp*=f;k.boost=0;if(k.local){msg('🚗 BUMP! Slowed down',700,'bad');beep(160,.18,'square',.09);buzz(60)}return true}
+function carBump(h,k){const dx=k.x-h.x,dz=k.z-h.z,s=Math.sin(h.hd),c=Math.cos(h.hd),al=dx*s+dz*c,sd=dx*c-dz*s,A=h.hl+1.8,B=h.hwd+1.3;if(Math.abs(al)>=A||Math.abs(sd)>=B)return false;
+ const ox=A-Math.abs(al),oy=B-Math.abs(sd);if(oy<ox){const sg=sd<0?-1:1;k.x+=c*sg*oy;k.z-=s*sg*oy}else{const sg=al<0?-1:1;k.x+=s*sg*ox;k.z+=c*sg*ox}
+ slowK(k,.4);return true}
+function cityBump(p,q){if(p.remote&&q.remote)return;const dx=q.x-p.x,dz=q.z-p.z,s=Math.sin(p.h),c=Math.cos(p.h),al=dx*s+dz*c,sd=dx*c-dz*s,A=5.6,B=2.7;if(Math.abs(al)>=A||Math.abs(sd)>=B)return;
+ const ox=A-Math.abs(al),oy=B-Math.abs(sd),w=p.remote?0:q.remote?1:.5,w2=q.remote?0:p.remote?1:.5;let ex,ez;if(oy<ox){const sg=sd<0?-1:1;ex=c*sg*oy;ez=-s*sg*oy}else{const sg=al<0?-1:1;ex=s*sg*ox;ez=c*sg*ox}
+ p.x-=ex*w;p.z-=ez*w;q.x+=ex*w2;q.z+=ez*w2;
+ const n=Math.hypot(dx,dz)||1,nx=dx/n,nz=dz/n,ap=Math.max(0,Math.sin(p.h)*nx+Math.cos(p.h)*nz)*p.sp,aq=Math.max(0,-(Math.sin(q.h)*nx+Math.cos(q.h)*nz))*q.sp;
+ if(ap+aq>8){if(ap>=aq){slowK(p,.5);slowK(q,.9)}else{slowK(q,.5);slowK(p,.9)}}}
 function cityEnv(M){const hw=T.hw,N=T.N,NE=[0xff2e93,0x00f0ff,0xb6ff3b,0xffb800,0x8a5cff];
  const wt=ctex(128,256,(x,w,h)=>{x.fillStyle='#10142c';x.fillRect(0,0,w,h);const C=['#ffe08a','#9fe8ff','#ff9ad5','#fff3c4','#b9a6ff'];for(let r=0;r<16;r++)for(let c=0;c<6;c++)if(Math.random()<.6){x.fillStyle=C[ri(5)];x.fillRect(c*21+4,r*16+3,13,9)}});
  const bm=new THREE.MeshLambertMaterial({map:wt,emissiveMap:wt,emissive:0xcfcfcf}),SZ=[[16,50],[20,80],[24,115],[18,150],[28,70],[26,190]],
@@ -12226,9 +12226,9 @@ function mudHit(k,dt){if(k.star>0||k.air||k.boost>0)return;k.sp*=Math.max(0,1-2.
 function oilHit(k,a){if(k.oil>0||k.star>0||k.inv>0||k.spin>0)return;if(k.shd>0){k.shd=0;if(k.local){msg('🛡️ BLOCKED!',800,'good');beep(500,.15,'triangle')}return}attacked(k,'oil',a,0);k.oil=3.2;k.slick=3.2;k.sl+=rnd(-12,12);k.sp*=.8;k.drift=0;k.dc=0;if(k.local){if(!a)msg('🛢️ OIL SLICK!',1000,'bad');buzz(70);beep(170,.3,'sine',.09)}}
 function respawn(k,why){const i=(k.idx-8+T.N)%T.N,p=cpos(i,0);k.x=p[0];k.z=p[1];k.h=Math.atan2(T.tx[i],T.tz[i]);k.sp=0;k.sl=0;k.vs=0;k.spin=0;k.oil=0;k.slick=0;k.mudT=0;k.drift=0;k.dc=0;k.boost=0;k.inv=2;k.idx=i;k.pi=i;k.insc=null;k.oob=0;k.y=null;k.air=0;k.vy=0;k.trick=0;k.rollA=0;if(k.local){msg(why||'Splash! Back on track',1100,'bad');R.shake=0}}
 function endDrift(k){const L=k.dc>2.4?3:k.dc>1.4?2:k.dc>.65?1:0;if(L){k.boost=Math.max(k.boost,[0,.85,1.25,1.8][L]);k.bl=L;if(k.local){msg(['','MINI TURBO','SUPER TURBO','ULTRA TURBO'][L],900,'good');beep(520+L*160,.18,'triangle',.09);buzz(40)}}k.drift=0;k.dc=0}
-function stepKart(k,dt,inp){const C=CH[k.ch];if(k.crashT>0){k.crashT-=dt;if(k.crashT<=0)crashDone(k)}for(const f of['spin','boost','star','shr','slick','inv','hop','wallT','jc','oil','shd'])if(k[f]>0)k[f]=Math.max(0,k[f]-dt);
+function stepKart(k,dt,inp){const C=CH[k.ch];for(const f of['spin','boost','star','shr','slick','inv','hop','wallT','jc','oil','shd'])if(k[f]>0)k[f]=Math.max(0,k[f]-dt);
  if(k.oil>0){const w=Math.min(1,k.oil/1);inp=Object.assign({},inp,{steer:clamp(inp.steer*.55+Math.sin(R.tt*6.5+k.idx*.3)*.5*w,-1,1)})}
- updateIdx(k);let d=lat(k.x,k.z,k.idx);const onRoad=Math.abs(d)<=T.hw+1.9||!!scIn(k);svStep(k,dt,onRoad);
+ updateIdx(k);let d=lat(k.x,k.z,k.idx);const onRoad=Math.abs(d)<=T.hw+1.9||!!scIn(k);
  let mx=(44+11*C.spd)*(1+k.coins*.007)*(onRoad?1:.52)*(k.boost>0?1.4:1)*(k.star>0?1.2:1)*(k.shr>0?.62:1)*(k.oil>0?.88:1)*k.rb;mx*=clamp(1-(k.insc?0:T.gr[k.idx])*Math.cos(angD(k.h,Math.atan2(T.tx[k.idx],T.tz[k.idx])))*1.6,.8,1.18);k.mx=mx;
  if(k.spin>0){k.sp=lerp(k.sp,3,Math.min(1,dt*3));k.vs+=k.spinDir*dt*13;if(k.drift)endDrift(k)}
  else{const gas=inp.gas||k.boost>0;
@@ -12266,7 +12266,7 @@ function pickups(k,dt){const loc=k.local;zoneFx(k,dt);
  for(const b of boxes){if(b.t>0)continue;if((k.x-b.x)**2+(k.z-b.z)**2<9){b.t=3.2;b.m.visible=false;if(!k.item&&k.roll<=0){k.roll=1.1+rnd(0,.3);if(loc)beep(660,.08,'triangle')}}}
  for(const c of coins){if(c.t>0)continue;if((k.x-c.x)**2+(k.z-c.z)**2<6){c.t=7;c.m.visible=false;if(k.coins<10){k.coins++;if(loc)beep(1200+k.coins*40,.06,'triangle',.05)}}}
  for(const p of pads){const dx=k.x-p.x,dz=k.z-p.z,hit=p.tx==null?dx*dx+dz*dz<28:(Math.abs(dx*p.tx+dz*p.tz)<13&&Math.abs(dx*p.nx+dz*p.nz)<4.8);if(hit&&k.boost<.6&&k.spin<=0){k.boost=1.2;k.bl=1;if(loc){msg('BOOST!',700,'good');beep(980,.15,'triangle',.08)}}}
- if(k.mudT>0)k.mudT-=dt;for(const h of hazards){if(h.t==='car'){if(!k.air&&carHit(h,k))crashK(k);continue}if((TM[h.t]&&!h.on)||(h.t==='pit'&&k.air))continue;const r=h.r+1.4;if((k.x-h.x)**2+(k.z-h.z)**2<r*r){if(h.t==='mud')mudHit(k,dt);else if(h.t==='ice'){if(k.slick<=0&&k.star<=0){k.slick=1.6;k.sl+=rnd(-6,6);if(loc)msg('SLIPPERY!',700,'bad')}}else if(h.t==='oil')oilHit(k);else if(h.t==='roll'&&MAP.t==='city')crashK(k);else hurt(k,h.t)}}
+ if(k.mudT>0)k.mudT-=dt;for(const h of hazards){if(h.t==='car'){if(!k.air)carBump(h,k);continue}if((TM[h.t]&&!h.on)||(h.t==='pit'&&k.air))continue;const r=h.r+1.4;if((k.x-h.x)**2+(k.z-h.z)**2<r*r){if(h.t==='mud')mudHit(k,dt);else if(h.t==='ice'){if(k.slick<=0&&k.star<=0){k.slick=1.6;k.sl+=rnd(-6,6);if(loc)msg('SLIPPERY!',700,'bad')}}else if(h.t==='oil')oilHit(k);else if(h.t==='roll'&&MAP.t==='city')slowK(k,.4);else hurt(k,h.t)}}
  for(const t of R.traps){if(t.dead||(t.o===k.key&&t.age<1))continue;if((k.x-t.x)**2+(k.z-t.z)**2<(t.t==='oil'?9:5.5)){if(t.t==='oil')oilHit(k,t.o);else if(t.t==='bomb'){killTrap(t,1);boomR(t.x,t.z,t.o)}else if(hurt(k,t.t,t.o)||k.star>0){killTrap(t,1)}}}}
 function killTrap(t,net){if(t.dead)return;t.dead=1;scene.remove(t.mesh);if(net&&MP)MP.ref.child('tr/'+t.id).remove().catch(()=>{})}
 /* ---------- items ---------- */
