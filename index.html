@@ -13857,10 +13857,10 @@ function atmo(id,M){const q=LOW?.5:1,wr=(v,m)=>v<-m?v+2*m:v>m?v-2*m:v,AD=T.Addit
 const _bm=buildMap;buildMap=function(id){const ch=id!==curMap;_bm(id);if(ch){atmo(id,MAPS[id]);polish(id)}};
 atmo(curMap,MAPS[curMap]);
 // ---- auto-fire when the crosshair is on an enemy
-const AUTO={on:(()=>{try{const v=localStorage.getItem('hAuto');return v==null?!!TOUCH:v=='1'}catch(e){return !!TOUCH}})(),lock:false};
+const AUTO={on:(()=>{try{const v=localStorage.getItem('hAuto2');return v==null?true:v=='1'}catch(e){return true}})(),lock:false};
 const abtn=document.createElement('button');abtn.id='h_auto';$('h_hud').append(abtn);
 const autoUI=()=>{abtn.textContent='AUTO-FIRE '+(AUTO.on?'ON':'OFF');abtn.classList.toggle('on',AUTO.on)};autoUI();
-abtn.addEventListener('click',e=>{e.stopPropagation();AUTO.on=!AUTO.on;try{localStorage.setItem('hAuto',AUTO.on?'1':'0')}catch(_){}autoUI()});
+abtn.addEventListener('click',e=>{e.stopPropagation();AUTO.on=!AUTO.on;try{localStorage.setItem('hAuto2',AUTO.on?'1':'0')}catch(_){}autoUI()});
 function autoTgt(){let out=null;
  if(AUTO.on&&G.on&&G.phase=='play'&&G.cd<=0&&!P.dead&&!REP.on){const d=dirOf(yaw,pit),c=CH[P.ch],rg=c.sp?Math.min(42,c.sp*1.5):9,ox=P.x,oy=P.y+1.5,oz=P.z;let bt=1e9;
   E.forEach(o=>{if(o.t==P.t||o.dead||o.inv>0)return;const vx=o.x-ox,vy=o.y+1.2-oy,vz=o.z-oz,t=vx*d[0]+vy*d[1]+vz*d[2];if(t<1||t>rg)return;if(Math.hypot(vx-d[0]*t,vy-d[1]*t,vz-d[2]*t)>1.15)return;if(t<bt&&los(P,o)){bt=t;const l=Math.hypot(vx,vy,vz);out=[vx/l,vy/l,vz/l]}})}
