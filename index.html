@@ -13392,7 +13392,7 @@ const CH=[
 {n:'Bolt',c:0xffe94d,d:'Lightning bolt. Haste for speed.',k:'proj',a:'Lightning',cd1:.8,dmg:32,sp:110,b:'Haste',s2:'haste',cd2:9},
 {n:'Aegis',c:0x5dff9a,d:'Shockwave knocks back. Barrier shield.',k:'wave',a:'Shockwave',cd1:1.8,dmg:32,b:'Shield',s2:'shield',cd2:10},
 {n:'Aria',c:0x4dffd2,d:'Radiant orb slows foes. Raise a crystal wall that blocks bullets and movement.',k:'proj',a:'Radiant Orb',cd1:1.2,dmg:26,sp:46,slow:1.5,b:'Crystal Wall',s2:'wall',cd2:13},
-{n:'Gecko',c:0x9dff3a,d:'Sticky Tongue slows foes. Whistle calls his pet Skitter, who runs off alone to snatch the enemy crystal and bring it back to him — but only while Gecko stays within 23m of the crystal. Enemies can shoot Skitter down!',k:'proj',a:'Sticky Tongue',cd1:1,dmg:26,sp:52,slow:1.4,b:'Whistle',s2:'whistle',cd2:10}];
+{n:'Gecko',c:0x9dff3a,d:'Sticky Tongue slows foes. Whistle calls his pet Skitter. Near the enemy crystal, it runs off alone to snatch it and bring it to him. Away from the crystal, it launches at the nearest enemy and bites off half their health. Gecko must stay within 23m, and enemies can shoot Skitter down!',k:'proj',a:'Sticky Tongue',cd1:1,dmg:26,sp:52,slow:1.4,b:'Whistle',s2:'whistle',cd2:10}];
 let mode=2,pick=0;
 
 const CHE=['🔥','❄️','🌑','⚡','🛡️','🔮','🦎'];
@@ -14088,7 +14088,7 @@ function onG(v){if(!MP||MP.host||!v||!G.on||!P)return;E.forEach(e=>e.carry=null)
  const won=v.s[P.t]>G.score[P.t];if(v.ph==='between'&&G.phase==='play'){G.phase='between';G.score=v.s;msg(won?'ROUND WON! Crystal captured':'ROUND LOST — they captured it',3200)}
  else if(v.ph==='play'&&G.phase!=='play'){G.score=v.s;G.round=v.r;startRound()}else if(v.ph==='end'){G.score=v.s;endGame()}}
 function mpEv(o){if(!MP)return;o.by=me();MP.ref.child('ev').push(o).catch(()=>{})}
-function onEv(s){const v=s.val();if(!MP||!G.on||!v||v.by===me())return;const e=E.find(q=>q.key===v.e);if(!e||!e.rem)return;e.x=v.x;e.z=v.z;e.y=v.h;e.yaw=v.y;use(e,v.k,v.d,true)}
+function onEv(s){const v=s.val();if(!MP||!G.on||!v||v.by===me())return;if(v.pb){if(P&&!P.dead&&(P.key===v.pb||me()===v.pb)){dmg(P,P.hp*.5+(P.sh||0),null);msg('🦎 Skitter bit you — you lost half your health!',2000)}return}const e=E.find(q=>q.key===v.e);if(!e||!e.rem)return;e.x=v.x;e.z=v.z;e.y=v.h;e.yaw=v.y;use(e,v.k,v.d,true)}
 mpUI();
 $('h_x').onclick=H.exit;
 $('h_q').onclick=()=>{if(!G.on)return;mpLeave();G.on=false;ui(false);document.exitPointerLock?.();$('h_tag').textContent='Match abandoned'};
@@ -14123,24 +14123,24 @@ function petMesh(t){
  return{root,g,legs,tj,fl,bgS,rg,body}}
 function petMake(o){
  const m=petMesh(o.t);S.add(m.root);
- const p={key:'pet:'+o.key,own:o,t:o.t,ch:o.ch,pet:true,isP:false,inv:0,dead:true,ret:0,nm:(o.nm||CH[o.ch].n)+"'s pet",
+ const p={key:'pet:'+o.key,own:o,t:o.t,ch:o.ch,pet:true,isP:false,inv:0,dead:true,ret:0,atk:null,nm:(o.nm||CH[o.ch].n)+"'s pet",
   x:o.x,z:o.z,y:0,yaw:o.yaw,hp:0,rs:0,boost:0,slow:0,hurtT:0,carry:null,ph:0,m,tx:null,tz:null,ty:0,ta:0,st:{cap:0,hit:0,dmg:0,kil:0,dth:0}};
  PETS.push(p);return p}
 function petsClear(){PETS.forEach(p=>{S.remove(p.m.root);p.m.root.traverse(q=>{if(q.geometry)q.geometry.dispose();if(q.material)q.material.dispose()})});PETS.length=0}
 function petsReset(){petsClear();E.forEach(e=>{if(e.ch==6)petMake(e)})}
 function petKill(p,by){
  if(p.dead)return;
- const c=p.carry;p.dead=true;p.hp=0;p.rs=0;p.boost=0;p.ret=0;
+ const c=p.carry;p.dead=true;p.hp=0;p.rs=0;p.boost=0;p.ret=0;p.atk=null;
  if(c){c.car=null;c.x=p.x;c.z=p.z;p.carry=null}
  if(p.own===P)msg(c?'💥 Skitter was taken out — crystal dropped! Whistle to send it again':'💥 Skitter was taken out — Whistle to call it again',2400);
  else if(c&&c.t==P.t)msg('Enemy pet dropped your crystal!',1600);
  else if(c&&p.t==P.t)msg('💥 Your pet was taken out — crystal dropped!',1800);
  burst(p.x,p.y+.8,p.z,PET_COL,12);if(by&&by.isP)hitM()}
 function petVanish(p){
- p.dead=true;p.hp=0;p.boost=0;p.ret=0;p.carry=null;
+ p.dead=true;p.hp=0;p.boost=0;p.ret=0;p.atk=null;p.carry=null;
  burst(p.x,p.y+.8,p.z,PET_COL,10);ring(p.x,p.z,2.5,PET_COL)}
 function petSpawn(p){
- const o=p.own;p.dead=false;p.ret=0;p.hp=PET_HP;p.carry=null;p.boost=1.2;p.slow=0;
+ const o=p.own;p.dead=false;p.ret=0;p.atk=null;p.hp=PET_HP;p.carry=null;p.boost=1.2;p.slow=0;
  p.x=o.x+1.6;p.z=o.z;p.y=o.y;p.yaw=o.yaw;p.hurtT=0;p.px=p.x;p.pz=p.z;
  burst(p.x,p.y+.8,p.z,PET_COL,10);ring(p.x,p.z,3,PET_COL)}
 function petHit(p,d,by,slow){
@@ -14149,19 +14149,25 @@ function petHit(p,d,by,slow){
  dnum(p.x,p.y+1.9,p.z,Math.round(d),'#ffd27a');
  if(by&&by.st){by.st.hit++;by.st.dmg+=Math.round(d)}if(by&&by.isP)hitM();
  if(p.hp<=0)petKill(p,by)}
-// Whistle = the ONLY way Skitter appears. It needs the enemy crystal to be free and within Gecko's vicinity.
+// nearest living, visible enemy inside Gecko's vicinity (Skitter's attack target)
+function petTarget(o){let b=null,bd=PET_R-1;E.forEach(q=>{if(q.t==o.t||q.dead||q.inv>0)return;const d=Math.hypot(q.x-o.x,q.z-o.z);if(d<bd){bd=d;b=q}});return b}
+// Whistle = the ONLY way Skitter appears.
+//  • enemy crystal free and within Gecko's vicinity  -> Skitter fetches the crystal
+//  • otherwise, an enemy within Gecko's vicinity     -> Skitter launches at them and halves their health
 function petWhistle(e){
  const c=CH[e.ch].c;ring(e.x,e.z,7,c);burst(e.x,e.y+1.6,e.z,c,8);
  const p=PETS.find(q=>q.own===e);if(!p)return;
- if(p.dead||p.ret){
-  const en=CR[1-e.t];
-  if(en.car||Math.hypot(e.x-en.x,e.z-en.z)>PET_R-1){
+ const need=p.dead||p.ret;let tg=null;
+ if(need){
+  const en=CR[1-e.t],fetchOk=!en.car&&Math.hypot(e.x-en.x,e.z-en.z)<=PET_R-1;
+  tg=fetchOk?null:petTarget(e);
+  if(!fetchOk&&!tg){
    e.c2=Math.min(e.c2,.8);
-   if(e.isP)msg(en.car?'🦎 The enemy crystal is already taken':'🦎 Too far — get within '+(PET_R-1)+'m of the enemy crystal, then Whistle',2200);
+   if(e.isP)msg('🦎 Nothing in range — get within '+(PET_R-1)+'m of the enemy crystal or an enemy, then Whistle',2400);
    return}}
  if(MP&&!MP.host)return;
- if(p.dead){petSpawn(p);return}
- p.ret=0;p.boost=3.5;p.hp=Math.min(PET_HP,p.hp+30)}
+ if(need){if(p.dead)petSpawn(p);else{p.ret=0;p.boost=3.5}p.atk=tg;return}
+ p.boost=3.5;p.hp=Math.min(PET_HP,p.hp+30)}
 function petPack(){return PETS.map(p=>({k:p.own.key,x:+p.x.toFixed(2),z:+p.z.toFixed(2),y:+p.y.toFixed(2),a:+p.yaw.toFixed(2),d:p.dead?1:0,h:Math.round(p.hp),b:p.boost>0?1:0}))}
 function petNet(arr){
  (arr||[]).forEach(q=>{const p=PETS.find(z=>z.own.key===q.k);if(!p)return;
@@ -14174,7 +14180,7 @@ function petsTick(dt){
   p.boost=Math.max(0,p.boost-dt);p.slow=Math.max(0,p.slow-dt);p.hurtT=Math.max(0,p.hurtT-dt);
   const en=CR[1-p.t],inR=!en.car&&Math.hypot(o.x-en.x,o.z-en.z)<=PET_R-1;
   // bot Geckos whistle only when the enemy crystal is in range (or to speed up a far-away carrier)
-  if(!o.isP&&!o.rem&&!o.dead&&o.c2<=0&&((p.dead&&inR&&rnd()<dt*.6)||(p.carry&&Math.hypot(p.x-o.x,p.z-o.z)>8)))use(o,2,[0,0,0]);
+  if(!o.isP&&!o.rem&&!o.dead&&o.c2<=0&&((p.dead&&(inR||petTarget(o))&&rnd()<dt*.6)||(p.carry&&Math.hypot(p.x-o.x,p.z-o.z)>8)))use(o,2,[0,0,0]);
   if(p.dead)continue;                       // not summoned: Skitter does not exist
   if(o.dead){petKill(p,null);continue}      // Gecko down: Skitter disappears, crystal drops
   let tx,tz;
@@ -14188,6 +14194,20 @@ function petsTick(dt){
   else if(p.ret){
    tx=o.x;tz=o.z;
    if(Math.hypot(p.x-o.x,p.z-o.z)<PET_HAND){petVanish(p);continue}}
+  else if(p.atk){
+   const q=p.atk;
+   if(q.dead||q.inv>0||Math.hypot(q.x-o.x,q.z-o.z)>PET_R-1){p.atk=null;p.ret=1;tx=o.x;tz=o.z;if(o.isP)msg('🦎 Target lost — Skitter is coming back',1800)}
+   else{
+    tx=q.x;tz=q.z;
+    if(Math.hypot(p.x-q.x,p.z-q.z)<1.7&&Math.abs((q.y||0)-p.y)<2.6){
+     // the bite: takes half of the target's remaining health (never lethal)
+     const dd=q.hp*.5+(q.sh||0);
+     if(q.rem)mpEv({pb:q.key});else{dmg(q,dd,o);q.slow=Math.max(q.slow||0,1.5)}
+     if(o.st){o.st.hit++;o.st.dmg+=Math.round(q.hp*.5)}
+     burst(q.x,q.y+1,q.z,PET_COL,16);ring(q.x,q.z,3,PET_COL);flash(q.x,q.y+1,q.z,PET_COL,2.5);
+     if(q.isP){msg('🦎 Skitter bit you — you lost half your health!',2000);sfx('hurt')}
+     else if(o.isP){msg('🦎 Skitter bit an enemy — half their health gone!',2000);hitM()}
+     petVanish(p);continue}}}
   else if(inR){
    tx=en.x;tz=en.z;
    if(Math.hypot(p.x-en.x,p.z-en.z)<PET_GRAB){
@@ -14199,7 +14219,7 @@ function petsTick(dt){
    p.ret=1;tx=o.x;tz=o.z;
    if(o.isP)msg(en.car?'🦎 Crystal was taken — Skitter is coming back':'🦎 Gecko left the area — Skitter is coming back',2000)}
   const dx=tx-p.x,dz=tz-p.z,d=Math.hypot(dx,dz);
-  const sp=PET_SP*(p.boost>0?1.7:1)*(p.slow>0?.5:1)*(p.carry?.85:1);
+  const sp=PET_SP*(p.boost>0?1.7:1)*(p.slow>0?.5:1)*(p.carry?.85:1)*(p.atk?1.8:1);
   if(d>.05){const st=Math.min(d,sp*dt);p.x+=dx/d*st;p.z+=dz/d*st;
    if(d>.4){const w=Math.atan2(-dx,-dz);let da=w-p.yaw;da=Math.atan2(Math.sin(da),Math.cos(da));p.yaw+=da*Math.min(1,dt*10)}}
   // geckos climb: Skitter walks over buildings instead of getting stuck behind them
@@ -14216,10 +14236,11 @@ function petHud(){
  const en=CR[1-P.t],d=Math.hypot(P.x-en.x,P.z-en.z),inR=!en.car&&d<=PET_R-1;let s,go=false;
  if(p.dead){
   if(inR){s='Crystal in range — press Whistle to send Skitter!';go=true}
-  else if(en.car)s='Enemy crystal is already taken';
-  else s='Skitter is resting · get within '+(PET_R-1)+'m of the enemy crystal ('+Math.round(d)+'m away), then Whistle'}
+  else if(petTarget(P)){s='Enemy in range — Whistle to launch Skitter at them!';go=true}
+  else s='Skitter is resting · get within '+(PET_R-1)+'m of the enemy crystal ('+Math.round(d)+'m away) or an enemy, then Whistle'}
  else if(p.carry){s='Bringing you the crystal! Stay close';go=true}
  else if(p.ret)s='Skitter is coming back…';
+ else if(p.atk){s='Skitter is leaping at an enemy!';go=true}
  else{s='Skitter is fetching the crystal…';go=true}
  const k=(p.dead?0:Math.round(p.hp))+'|'+s+'|'+go;if(pc._k===k)return;pc._k=k;
  pc.className=go?'go':'';pc.innerHTML=`<b>🦎 Skitter</b><i><u style="width:${p.dead?0:Math.max(0,p.hp/PET_HP*100)}%"></u></i><small>${s}</small>`}
