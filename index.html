@@ -13386,11 +13386,11 @@ $('hRoot').classList.toggle('touch',TOUCH);
 $('h_how').textContent=TOUCH?'Left thumb: move · Right thumb: look · Hold a skill to auto-aim · Green pads launch you onto rooftops':'WASD move · Mouse look · Space jump · Click/Q skill 1 · Right-click/E skill 2';
 // ---- characters
 const CH=[
-{n:'Blaze',c:0xff7a2b,d:'Fireball (heavy dmg). Dash forward.',k:'proj',a:'Fireball',cd1:1.5,dmg:45,sp:32,b:'Dash',s2:'dash',cd2:7},
+{n:'Blaze',c:0xff7a2b,d:'Fireball hits hard and leaves foes BURNING. Dash forward in a trail of flame.',k:'proj',a:'Fireball',cd1:1.5,dmg:45,sp:32,b:'Dash',s2:'dash',cd2:7},
 {n:'Frost',c:0x6fd8ff,d:'Ice shard slows. Nova freezes nearby foes.',k:'proj',a:'Ice Shard',cd1:1.1,dmg:28,sp:42,slow:2,b:'Nova',s2:'nova',cd2:9},
-{n:'Shade',c:0xb36bff,d:'Fast dagger. Cloak to turn invisible.',k:'proj',a:'Dagger',cd1:.9,dmg:38,sp:70,b:'Cloak',s2:'cloak',cd2:11},
-{n:'Bolt',c:0xffe94d,d:'Lightning bolt. Haste for speed.',k:'proj',a:'Lightning',cd1:.8,dmg:32,sp:110,b:'Haste',s2:'haste',cd2:9},
-{n:'Aegis',c:0x5dff9a,d:'Shockwave knocks back. Barrier shield.',k:'wave',a:'Shockwave',cd1:1.8,dmg:32,b:'Shield',s2:'shield',cd2:10},
+{n:'Shade',c:0xb36bff,d:'Fast dagger. Cloak drops a dark smoke sphere and makes you invisible.',k:'proj',a:'Dagger',cd1:.9,dmg:38,sp:70,b:'Cloak',s2:'cloak',cd2:11},
+{n:'Bolt',c:0xffe94d,d:'Lightning SHOCKS foes: they take +25% damage for 3s. Haste launches a neon lane and speeds you up.',k:'proj',a:'Lightning',cd1:.8,dmg:32,sp:110,b:'Haste',s2:'haste',cd2:9},
+{n:'Aegis',c:0x5dff9a,d:'Shockwave knocks back. Barrier wraps you in a glowing hex dome that soaks damage.',k:'wave',a:'Shockwave',cd1:1.8,dmg:32,b:'Shield',s2:'shield',cd2:10},
 {n:'Aria',c:0x4dffd2,d:'Radiant orb slows foes. Raise a crystal wall that blocks bullets and movement.',k:'proj',a:'Radiant Orb',cd1:1.2,dmg:26,sp:46,slow:1.5,b:'Crystal Wall',s2:'wall',cd2:13},
 {n:'Gecko',c:0x9dff3a,d:'Sticky Tongue slows foes. Whistle calls his pet Skitter. Near the enemy crystal, it runs off alone to snatch it and bring it to him. Away from the crystal, it launches at the nearest enemy and bites off half their health. Gecko must stay within 23m, and enemies can shoot Skitter down!',k:'proj',a:'Sticky Tongue',cd1:1,dmg:26,sp:52,slow:1.4,b:'Whistle',s2:'whistle',cd2:10}];
 let mode=2,pick=0;
@@ -13659,7 +13659,7 @@ function step(dt){G.t+=dt;wallTick(dt);
  else{E.forEach(e=>{if(e.rem){rem(e,dt);return}tick(e,dt);if(e.isP)player(dt);else if(!e.dead)bot(e,dt)});sep();petsTick(dt);
   PR=PR.filter(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.l-=dt;let dead=p.l<=0||p.y<0;
    for(const b of B)if(p.x>b.x0&&p.x<b.x1&&p.z>b.z0&&p.z<b.z1&&p.y<b.h){dead=true;if(b.rec){b.hp-=p.d;b.rec.hit=.15}}
-   if(!dead)for(const e of E){if(e.t==p.t||e.dead)continue;if(Math.hypot(e.x-p.x,e.z-p.z)<.9&&p.y>e.y&&p.y<e.y+2.1){if(p.o&&p.o.isP)hitM();dmg(e,p.d,p.o);if(p.sl)e.slow=p.sl;dead=true;break}}
+   if(!dead)for(const e of E){if(e.t==p.t||e.dead)continue;if(Math.hypot(e.x-p.x,e.z-p.z)<.9&&p.y>e.y&&p.y<e.y+2.1){if(p.o&&p.o.isP)hitM();dmg(e,p.d,p.o);if(p.sl)e.slow=p.sl;projStatus(e,p);dead=true;break}}
    if(!dead)for(const pt of PETS){if(pt.t==p.t||pt.dead)continue;if(Math.hypot(pt.x-p.x,pt.z-p.z)<1.2&&p.y>pt.y-.3&&p.y<pt.y+1.9){petHit(pt,p.d,p.o,p.sl);dead=true;break}}
    p.m.position.set(p.x,p.y,p.z);p.m.lookAt(p.x+p.vx,p.y+p.vy,p.z+p.vz);trail(p);pfx(p,dt);if(dead){S.remove(p.m);impact(p)}return!dead});
   CR.forEach(c=>{c.m.rotation.y+=dt*2;if(rnd()<dt*14)puff(c.m.position.x+(rnd()-.5)*1.6,c.m.position.y+(rnd()-.5)*1.6,c.m.position.z+(rnd()-.5)*1.6,TC[c.t],.8,.55,[0,1.2,0,0]);
@@ -14280,6 +14280,54 @@ const _mini6=mini;mini=function(){_mini6();if(!P||!PETS.length)return;
  if(P.ch==6&&!P.dead){mg.strokeStyle='rgba(157,255,58,.7)';mg.setLineDash([3,3]);mg.lineWidth=1.2;mg.beginPath();mg.ellipse(X(P.x),Z(P.z),PET_R*76/W,PET_R*70/L,0,0,7);mg.stroke();mg.setLineDash([])}
  PETS.forEach(p=>{if(p.dead)return;if(p.t!=P.t&&Math.hypot(p.x-P.x,p.z-P.z)>26&&!p.carry)return;mg.fillStyle=hx(TC[p.t]);mg.strokeStyle='#9dff3a';mg.lineWidth=1.4;mg.beginPath();mg.arc(X(p.x),Z(p.z),2.4,0,7);mg.fill();mg.stroke()})};
 {const st=document.createElement('style');st.textContent=`#h_pet{display:none;position:absolute;left:calc(var(--u)*3 + env(safe-area-inset-left,0px));top:calc(var(--u)*30.2);width:calc(var(--u)*27);padding:calc(var(--u)*1) calc(var(--u)*1.6);border-radius:calc(var(--u)*2);background:rgba(10,24,12,.74);border:2px solid rgba(157,255,58,.55);color:#fff;font:800 max(10px,calc(var(--u)*2.5)) system-ui;pointer-events:none}#hRoot.gk #h_pet{display:block}#h_pet b{display:block;font-size:max(11px,calc(var(--u)*2.9))}#h_pet i{display:block;height:calc(var(--u)*.9);margin:calc(var(--u)*.5) 0;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}#h_pet u{display:block;height:100%;background:#7dff6a;text-decoration:none}#h_pet small{display:block;opacity:.92;font-weight:700;line-height:1.25}#h_pet.go{border-color:#fff;box-shadow:0 0 calc(var(--u)*2.5) #9dff3a}`;document.head.append(st)}
+// ===== SKILL FIDELITY + STATUS EFFECTS =====
+// Burning (Blaze fireball): 9 dmg/s for 2.5s. Shocked (Bolt lightning): +25% damage taken for 3s.
+function projStatus(e,p){
+ if(p.ch==0){e.burn=2.5;e.burnBy=p.o}
+ else if(p.ch==3){e.shock=3;flash(e.x,e.y+1.2,e.z,0xffe94d,2);arcs(e.x,e.y,e.z,4,1.4)}}
+const _dm7=dmg;dmg=function(e,d,by){if(e.shock>0&&by&&by!==e&&d>=10)d*=1.25;_dm7(e,d,by)};
+function darkCover(e){
+ const f=fw(e.yaw),cx=e.x+f[0]*3,cz=e.z+f[1]*3,g=new T.Group();g.position.set(cx,e.y,cz);
+ const core=new T.Mesh(new T.SphereGeometry(3,28,18),new T.MeshBasicMaterial({color:0x0b0414,transparent:true,opacity:0,depthWrite:false})),
+  rim=new T.Mesh(new T.SphereGeometry(3.05,20,14),amat(0x9a50ff,{wireframe:true,opacity:0})),
+  rg=new T.Mesh(new T.RingGeometry(2.8,3,48),amat(0xb36bff,{side:2}));
+ rg.rotation.x=-1.571;rg.position.y=.1;core.position.y=rim.position.y=1.5;g.add(core,rim,rg);
+ fxm(g,4.5,(k,g2,dt)=>{const u=Math.min(1,k*8),f2=k>.8?1-(k-.8)/.2:1;core.scale.setScalar(.3+.7*u);rim.scale.copy(core.scale);
+  core.material.opacity=.6*f2*u;rim.material.opacity=.3*f2;rim.rotation.y+=dt*1.2;rg.material.opacity=f2;
+  if(rnd()<.6)puff(cx+(rnd()-.5)*5,e.y+.3+rnd()*3,cz+(rnd()-.5)*5,0x6a2aa8,.8,1.6,[0,.6,0,0])})}
+function neonLane(e){
+ const f=fw(e.yaw),g=new T.Group();g.position.set(e.x+f[0]*6,e.y+.12,e.z+f[1]*6);g.rotation.y=Math.atan2(f[0],f[1]);
+ const m=new T.Mesh(new T.PlaneGeometry(1.1,16),amat(0xffe94d,{side:2,opacity:.85})),m2=new T.Mesh(new T.PlaneGeometry(.35,16),amat(0xffffff,{side:2,opacity:1}));
+ m.rotation.x=m2.rotation.x=-1.571;m2.position.y=.02;g.add(m,m2);
+ for(let k=0;k<6;k++)arcs(e.x+f[0]*k*2.4,e.y,e.z+f[1]*k*2.4,1,1.8);
+ fxm(g,.6,k=>{m.material.opacity=.85*(1-k);m2.material.opacity=1-k;g.scale.x=1-k*.7})}
+const _sf7=skillFx;skillFx=function(e,s,x,z,r){_sf7(e,s,x,z,r);if(s=='cloak')darkCover(e);else if(s=='haste')neonLane(e)};
+// per-entity live effects: burning flames, shock sparks, chill frost, haste afterimages, Aegis hex dome
+function hexDome(e){
+ const g=new T.Group(),sh=new T.Mesh(new T.SphereGeometry(1.75,24,16),amat(0x7dffb0,{opacity:.14,side:2})),
+  wr=new T.Mesh(new T.IcosahedronGeometry(1.8,1),amat(0xb8ffd8,{wireframe:true,opacity:.55})),
+  rg=new T.Mesh(new T.RingGeometry(1.5,1.8,40),amat(0x5dff9a,{side:2}));
+ rg.rotation.x=-1.571;rg.position.y=-1.05;g.add(sh,wr,rg);g.userData={sh,wr,rg};S.add(g);return g}
+const _tk7=tick;tick=function(e,dt){_tk7(e,dt);
+ if(!dt)return;
+ if(e.dead){if(e._sb)e._sb.visible=false;e.burn=0;e.shock=0;return}
+ if(e.burn>0){e.burn-=dt;if(!e.rem)dmg(e,9*dt,e.burnBy||null);if(rnd()<dt*34)puff(e.x+(rnd()-.5)*.7,e.y+.3+rnd()*1.7,e.z+(rnd()-.5)*.7,rnd()<.5?0xff6a10:0xffd060,.45,1.1,[0,2.4,0,-1]);if(rnd()<dt*8)puff(e.x,e.y+2,e.z,0x3a2a24,.7,1.4,[0,1.5,0,0])}
+ if(e.shock>0){e.shock-=dt;if(rnd()<dt*6)arcs(e.x,e.y,e.z,1,1.1)}
+ if(e.slow>0&&rnd()<dt*14)puff(e.x+(rnd()-.5)*.6,e.y+.2+rnd()*1.6,e.z+(rnd()-.5)*.6,0xbff4ff,.3,.7,[0,-.4,0,0]);
+ if(e.haste>0){if(rnd()<dt*40)puff(e.x,e.y+.3+rnd()*1.3,e.z,0xffe94d,.3,.5);if(rnd()<dt*3)arcs(e.x,e.y,e.z,1,1.6)}
+ if(e.sh>0){if(!e._sb)e._sb=hexDome(e);const b=e._sb,u=b.userData,f=Math.min(1,e.sh/60);b.visible=!e.isP;b.position.set(e.x,e.y+1.15,e.z);b.rotation.y+=dt*.9;
+  const pl=1+Math.sin(performance.now()/160)*.03;b.scale.setScalar(pl);u.sh.material.opacity=.06+.12*f;u.wr.material.opacity=.25+.4*f;u.rg.material.opacity=.4+.4*f}
+ else if(e._sb)e._sb.visible=false};
+// status chips for the local player
+const stc=document.createElement('div');stc.id='h_st';$('h_hud').append(stc);
+{const st=document.createElement('style');st.textContent=`#h_st{position:absolute;left:50%;bottom:calc(var(--u)*27);transform:translateX(-50%);display:flex;gap:calc(var(--u)*1);pointer-events:none}#h_st b{padding:calc(var(--u)*.6) calc(var(--u)*1.6);border-radius:99px;font:800 max(10px,calc(var(--u)*2.4)) system-ui;color:#fff;background:rgba(10,12,24,.72);border:2px solid var(--c);box-shadow:0 0 calc(var(--u)*2) var(--c);animation:stp 1s ease-in-out infinite}@keyframes stp{50%{transform:scale(1.07)}}`;document.head.append(st)}
+function stHud(){
+ const L=[];if(G.on&&P&&!P.dead){
+  if(P.burn>0)L.push(['🔥 Burning','#ff7a2b']);if(P.shock>0)L.push(['⚡ Shocked +25%','#ffe94d']);if(P.slow>0)L.push(['❄ Slowed','#6fd8ff']);
+  if(P.haste>0)L.push(['💨 Haste','#ffe94d']);if(P.sh>0)L.push(['🛡 Shielded','#5dff9a']);if(P.inv>0)L.push(['👁 Cloaked','#b36bff'])}
+ const k=L.map(x=>x[0]).join('|');if(stc._k===k)return;stc._k=k;stc.innerHTML=L.map(x=>`<b style="--c:${x[1]}">${x[0]}</b>`).join('')}
+const _post7=post;post=function(dt){_post7(dt);stHud()};
+// ===== END SKILL FIDELITY =====
 // ===== END GECKO + SKITTER =====
 
 
